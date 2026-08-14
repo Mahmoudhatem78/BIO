@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Monochrome Glassmorphic Realm</title>
+    <title>Monochrome Glassmorphic Hub</title>
     
-    <!-- FontAwesome Icons -->
+    <!-- FontAwesome 6 for Social & System Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
 
     <style>
         /* =========================================================
-           1. CORE RESET & HIGH PERFORMANCE SYSTEM
+           1. CORE RESET & PERFORMANCE
            ========================================================= */
         * {
             margin: 0;
@@ -20,17 +20,16 @@
             box-sizing: border-box;
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             -webkit-font-smoothing: antialiased;
-            scroll-behavior: smooth;
         }
 
         :root {
             --glass-bg: rgba(255, 255, 255, 0.05);
             --glass-border: rgba(255, 255, 255, 0.18);
-            --glass-hover-bg: rgba(255, 255, 255, 0.15);
-            --glow-white: rgba(255, 255, 255, 0.8);
+            --glass-hover-bg: rgba(255, 255, 255, 0.18);
+            --glow-white: rgba(255, 255, 255, 0.85);
             --glow-soft: rgba(255, 255, 255, 0.25);
             --text-main: #ffffff;
-            --text-muted: #a0a0a0;
+            --text-muted: #aaaaaa;
         }
 
         body, html {
@@ -41,23 +40,14 @@
             overflow-x: hidden;
         }
 
-        /* Custom Ultra-Smooth Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #000;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.5);
-        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.5); }
 
         /* =========================================================
-           2. BACKGROUND VIDEO & OVERLAYS
+           2. BACKGROUND VIDEO & OVERLAY
            ========================================================= */
         #bg-video {
             position: fixed;
@@ -65,8 +55,6 @@
             left: 50%;
             min-width: 100%;
             min-height: 100%;
-            width: auto;
-            height: auto;
             z-index: -2;
             transform: translate(-50%, -50%);
             object-fit: cover;
@@ -103,99 +91,123 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            z-index: 1000;
+            z-index: 100;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             animation: float 6s ease-in-out infinite;
         }
 
         .logo {
             font-weight: 800;
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             letter-spacing: 2px;
             text-transform: uppercase;
-            color: #fff;
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .logo i {
-            font-size: 1.1rem;
-            text-shadow: 0 0 10px #fff;
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
         }
 
         .nav-time {
-            font-size: 0.9rem;
-            font-weight: 400;
+            font-size: 0.85rem;
             color: var(--text-muted);
-            letter-spacing: 1px;
             font-family: monospace;
         }
 
+        /* Edit Button in Navbar */
+        .edit-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn:hover {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 0 15px var(--glow-white);
+        }
+
         /* =========================================================
-           4. MAIN CONTENT LAYOUT
+           4. MAIN CONTENT WRAPPER
            ========================================================= */
         .wrapper {
             width: 100%;
             max-width: 1100px;
             margin: 0 auto;
-            padding: 140px 20px 60px 20px;
+            padding: 130px 20px 60px 20px;
             display: flex;
             flex-direction: column;
-            gap: 60px;
+            gap: 50px;
         }
 
-        /* Hero Section */
+        /* Hero */
         .hero {
             text-align: center;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 20px;
+            gap: 15px;
         }
 
         .hero-badge {
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 8px 20px;
+            padding: 6px 18px;
             border-radius: 30px;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             letter-spacing: 1.5px;
             text-transform: uppercase;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
         }
 
         .hero h1 {
-            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-size: clamp(2.2rem, 5vw, 4rem);
             font-weight: 800;
             letter-spacing: -1px;
-            line-height: 1.1;
             text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
         }
 
         .hero p {
             max-width: 600px;
-            font-size: 1.1rem;
+            font-size: 1rem;
             color: var(--text-muted);
             line-height: 1.6;
         }
 
         /* =========================================================
-           5. FLOATING GLASS ICONS GRID (CORE REQUIREMENT)
+           5. FLOATING SOCIAL MEDIA ICONS (GLOW & GLASS)
            ========================================================= */
-        .icon-dock {
+        .social-title {
+            text-align: center;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: -20px;
+        }
+
+        .social-dock {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 35px;
+            gap: 25px;
             flex-wrap: wrap;
-            margin: 20px 0;
         }
 
-        .floating-icon {
-            width: 85px;
-            height: 85px;
+        .social-icon {
+            width: 75px;
+            height: 75px;
             background: var(--glass-bg);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
@@ -205,42 +217,38 @@
             justify-content: center;
             align-items: center;
             color: var(--text-main);
-            font-size: 1.8rem;
+            font-size: 1.7rem;
             text-decoration: none;
             position: relative;
             cursor: pointer;
-            
-            /* Hardware-accelerated ultra-smooth transitions */
-            will-change: transform, box-shadow, background;
+            will-change: transform, box-shadow;
             transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            
-            /* Natural Floating Animation */
             animation: float 5s ease-in-out infinite;
         }
 
-        /* Varied floating delays for organic wave motion */
-        .floating-icon:nth-child(1) { animation-delay: 0s; }
-        .floating-icon:nth-child(2) { animation-delay: 0.8s; }
-        .floating-icon:nth-child(3) { animation-delay: 1.6s; }
-        .floating-icon:nth-child(4) { animation-delay: 2.4s; }
-        .floating-icon:nth-child(5) { animation-delay: 3.2s; }
+        /* Varied Floating Delays */
+        .social-icon:nth-child(1) { animation-delay: 0s; }
+        .social-icon:nth-child(2) { animation-delay: 0.6s; }
+        .social-icon:nth-child(3) { animation-delay: 1.2s; }
+        .social-icon:nth-child(4) { animation-delay: 1.8s; }
+        .social-icon:nth-child(5) { animation-delay: 2.4s; }
+        .social-icon:nth-child(6) { animation-delay: 3.0s; }
 
-        /* INTENSE WHITE GLOW EFFECT ON HOVER */
-        .floating-icon:hover {
-            transform: translateY(-12px) scale(1.12);
+        /* INTENSE WHITE GLOW ON HOVER */
+        .social-icon:hover {
+            transform: translateY(-12px) scale(1.15);
             background: var(--glass-hover-bg);
             border-color: #ffffff;
             color: #ffffff;
             box-shadow: 0 0 25px var(--glow-white),
-                        0 0 50px var(--glow-soft),
-                        inset 0 0 15px rgba(255,255,255,0.3);
+                        0 0 45px var(--glow-soft);
         }
 
-        .floating-icon::after {
+        .social-icon::after {
             content: attr(data-tooltip);
             position: absolute;
-            bottom: -35px;
-            font-size: 0.75rem;
+            bottom: -30px;
+            font-size: 0.7rem;
             letter-spacing: 1px;
             text-transform: uppercase;
             color: var(--text-muted);
@@ -251,20 +259,19 @@
             white-space: nowrap;
         }
 
-        .floating-icon:hover::after {
+        .social-icon:hover::after {
             opacity: 1;
             transform: translateY(0);
             color: #fff;
         }
 
         /* =========================================================
-           6. FEATURE CARDS GRID (GLASS PANELS)
+           6. FEATURE CARDS
            ========================================================= */
         .cards-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 25px;
-            width: 100%;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
         }
 
         .glass-card {
@@ -272,247 +279,219 @@
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            padding: 35px 30px;
+            border-radius: 20px;
+            padding: 30px 25px;
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 12px;
             transition: all 0.4s ease;
-            position: relative;
-            overflow: hidden;
         }
 
         .glass-card:hover {
-            transform: translateY(-8px);
+            transform: translateY(-6px);
             background: rgba(255, 255, 255, 0.08);
             border-color: rgba(255, 255, 255, 0.4);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6),
-                        0 0 20px var(--glow-soft);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px var(--glow-soft);
         }
 
-        .card-icon {
-            font-size: 2rem;
-            color: #fff;
-            margin-bottom: 5px;
-        }
-
-        .glass-card h3 {
-            font-size: 1.3rem;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-        }
-
-        .glass-card p {
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
+        .card-icon { font-size: 1.8rem; color: #fff; }
+        .glass-card h3 { font-size: 1.2rem; font-weight: 600; }
+        .glass-card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
 
         /* =========================================================
-           7. FLOATING GLASS AUDIO / MEDIA WIDGET
+           7. MEDIA / VIDEO CONTROLS WIDGET
            ========================================================= */
         .media-widget {
             background: var(--glass-bg);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--glass-border);
-            border-radius: 30px;
-            padding: 25px 35px;
+            border-radius: 25px;
+            padding: 20px 30px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 20px;
-            width: 100%;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
 
-        .media-info {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-        }
-
+        .media-info { display: flex; align-items: center; gap: 15px; }
         .media-disc {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
+            width: 45px; height: 45px; border-radius: 50%;
             border: 2px solid rgba(255,255,255,0.3);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 1.2rem;
+            display: flex; justify-content: center; align-items: center;
             animation: rotateDisc 10s linear infinite;
         }
+        .media-text h4 { font-size: 0.95rem; font-weight: 600; }
+        .media-text p { font-size: 0.8rem; color: var(--text-muted); }
 
-        .media-text h4 {
-            font-size: 1rem;
-            font-weight: 600;
-        }
-
-        .media-text p {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        .media-controls {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
+        .media-controls { display: flex; gap: 12px; }
         .control-btn {
             background: rgba(255,255,255,0.1);
             border: 1px solid rgba(255,255,255,0.2);
-            color: #fff;
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
+            color: #fff; width: 40px; height: 40px;
+            border-radius: 50%; display: flex; justify-content: center;
+            align-items: center; cursor: pointer; transition: all 0.3s ease;
+        }
+        .control-btn:hover { background: #fff; color: #000; box-shadow: 0 0 15px #fff; }
+
+        /* =========================================================
+           8. EDIT MODAL (POPUP GLASS WINDOW)
+           ========================================================= */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 2000;
+            opacity: 0; pointer-events: none;
             transition: all 0.3s ease;
         }
 
-        .control-btn:hover {
-            background: #fff;
-            color: #000;
-            box-shadow: 0 0 15px #fff;
+        .modal-overlay.active {
+            opacity: 1; pointer-events: all;
         }
 
-        /* =========================================================
-           8. ANIMATIONS & RESPONSIVE DESIGN
-           ========================================================= */
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(0px);
-            }
-            50% {
-                transform: translateY(-12px);
-            }
+        .glass-modal {
+            background: rgba(20, 20, 20, 0.85);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            width: 90%; max-width: 500px;
+            border-radius: 24px; padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            display: flex; flex-direction: column; gap: 18px;
         }
 
-        @keyframes rotateDisc {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px;
         }
+
+        .modal-header h2 { font-size: 1.2rem; font-weight: 600; }
+        .close-modal { background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; }
+
+        .input-group { display: flex; flex-direction: column; gap: 6px; }
+        .input-group label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
+        .input-group input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 10px 14px; border-radius: 10px;
+            color: #fff; font-size: 0.9rem; outline: none;
+        }
+        .input-group input:focus { border-color: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.3); }
+
+        .save-btn {
+            background: #fff; color: #000; font-weight: 600;
+            padding: 12px; border-radius: 12px; border: none;
+            cursor: pointer; transition: all 0.3s ease; margin-top: 10px;
+        }
+        .save-btn:hover { box-shadow: 0 0 20px #fff; }
+
+        /* Keyframes */
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+        @keyframes rotateDisc { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
         @media (max-width: 768px) {
-            .navbar {
-                padding: 10px 20px;
-            }
-            .hero h1 {
-                font-size: 2.2rem;
-            }
-            .icon-dock {
-                gap: 18px;
-            }
-            .floating-icon {
-                width: 65px;
-                height: 65px;
-                font-size: 1.4rem;
-            }
-            .media-widget {
-                flex-direction: column;
-                text-align: center;
-            }
-            .media-info {
-                flex-direction: column;
-            }
+            .navbar { padding: 10px 20px; }
+            .social-icon { width: 60px; height: 60px; font-size: 1.4rem; }
+            .media-widget { flex-direction: column; text-align: center; }
+            .media-info { flex-direction: column; }
         }
     </style>
 </head>
 <body>
 
-    <!-- =========================================================
-         BACKGROUND VIDEO COMPONENT
-         ========================================================= -->
+    <!-- BACKGROUND VIDEO -->
     <video autoplay muted loop id="bg-video" playsinline>
-        <!-- ⬇️ ⬇️ ⬇️ REPLACE YOUR BACKGROUND VIDEO URL HERE ⬇️ ⬇️ ⬇️ -->
-        <source src="Pin by Yare Mendez on insp _ Trippy visuals_ Dark nature aesthetic_ Film texture(MP4).mp4" type="video/mp4">
-        Your browser does not support HTML5 video.
+        <!-- ⬇️ رابط الفيديو الخاص بك ⬇️ -->
+        <source id="Pin by Yare Mendez on insp _ Trippy visuals_ Dark nature aesthetic_ Film texture(MP4).mp4" src="https://assets.mixkit.co/videos/preview/mixkit-abstract-white-and-black-lines-41546-large.mp4" type="video/mp4">
     </video>
 
-    <!-- Dark Layer overlay for optimal contrast -->
     <div class="dark-overlay"></div>
 
-    <!-- =========================================================
-         FLOATING NAVBAR
-         ========================================================= -->
+    <!-- NAVBAR -->
     <nav class="navbar">
         <div class="logo">
             <i class="fa-solid fa-cube"></i>
             <span>NOIR GLASS</span>
         </div>
-        <div class="nav-time" id="live-clock">00:00:00 PM</div>
+        <div class="nav-actions">
+            <div class="nav-time" id="live-clock">00:00:00 PM</div>
+            <button class="edit-btn" id="open-edit-modal">
+                <i class="fa-solid fa-pen-to-square"></i> Edit
+            </button>
+        </div>
     </nav>
 
-    <!-- =========================================================
-         MAIN CONTENT CONTAINER
-         ========================================================= -->
+    <!-- MAIN CONTENT -->
     <div class="wrapper">
 
-        <!-- Hero Section -->
+        <!-- HERO SECTION -->
         <header class="hero">
-            <div class="hero-badge">Seamless Aesthetic</div>
-            <h1>Futuristic Glassmorphism</h1>
-            <p>Experience ultra-fluid navigation encased in a minimal monochrome atmosphere with glowing real-time interactions.</p>
+            <div class="hero-badge">Monochrome Universe</div>
+            <h1 id="hero-title">Welcome to Noir</h1>
+            <p id="hero-desc">An interactive glassmorphic experience featuring ultra-fluid animations, glowing social links, and real-time controls.</p>
         </header>
 
-        <!-- FLOATING ICONS SECTION (GLOW + GLASS) -->
-        <section class="icon-dock">
-            <a href="#" class="floating-icon" data-tooltip="Explore">
-                <i class="fa-solid fa-compass"></i>
+        <!-- SOCIAL MEDIA FLOATING DOCK -->
+        <div class="social-title">Connect With Me</div>
+        <section class="social-dock">
+            <a href="https://instagram.com" target="_blank" class="social-icon" data-tooltip="Instagram" id="link-instagram">
+                <i class="fa-brands fa-instagram"></i>
             </a>
-            <a href="#" class="floating-icon" data-tooltip="Audio">
-                <i class="fa-solid fa-compact-disc"></i>
+            <a href="https://tiktok.com" target="_blank" class="social-icon" data-tooltip="TikTok" id="link-tiktok">
+                <i class="fa-brands fa-tiktok"></i>
             </a>
-            <a href="#" class="floating-icon" data-tooltip="Gallery">
-                <i class="fa-solid fa-border-all"></i>
+            <a href="https://facebook.com" target="_blank" class="social-icon" data-tooltip="Facebook" id="link-facebook">
+                <i class="fa-brands fa-facebook-f"></i>
             </a>
-            <a href="#" class="floating-icon" data-tooltip="Profile">
-                <i class="fa-solid fa-user-astronaut"></i>
+            <a href="https://wa.me/" target="_blank" class="social-icon" data-tooltip="WhatsApp" id="link-whatsapp">
+                <i class="fa-brands fa-whatsapp"></i>
             </a>
-            <a href="#" class="floating-icon" data-tooltip="Settings">
-                <i class="fa-solid fa-sliders"></i>
+            <a href="https://youtube.com" target="_blank" class="social-icon" data-tooltip="YouTube" id="link-youtube">
+                <i class="fa-brands fa-youtube"></i>
+            </a>
+            <a href="https://x.com" target="_blank" class="social-icon" data-tooltip="X (Twitter)" id="link-x">
+                <i class="fa-brands fa-x-twitter"></i>
             </a>
         </section>
 
-        <!-- GLASS FEATURE CARDS -->
+        <!-- GLASS CARDS -->
         <section class="cards-grid">
             <div class="glass-card">
                 <div class="card-icon"><i class="fa-solid fa-bolt"></i></div>
-                <h3>Ultra Smooth</h3>
-                <p>Hardware-accelerated CSS animations configured for 60FPS fluid motion without lag.</p>
+                <h3>High Speed</h3>
+                <p>Pure CSS hardware acceleration ensures 60fps smooth floating effects.</p>
             </div>
             <div class="glass-card">
                 <div class="card-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                <h3>Aura Glow</h3>
-                <p>High-contrast white radiance shadows reacting dynamically to user interactions.</p>
+                <h3>Glowing Aura</h3>
+                <p>Dynamic white neon reflections reacting to cursor hovers.</p>
             </div>
             <div class="glass-card">
-                <div class="card-icon"><i class="fa-solid fa-eye"></i></div>
-                <h3>True Transparency</h3>
-                <p>Advanced backdrop blur filters ensuring video backgrounds show through softly.</p>
+                <div class="card-icon"><i class="fa-solid fa-sliders"></i></div>
+                <h3>Fully Customizable</h3>
+                <p>Use the Edit button to modify titles, links, and background video directly.</p>
             </div>
         </section>
 
-        <!-- FLOATING MEDIA WIDGET -->
+        <!-- MEDIA CONTROLS WIDGET -->
         <section class="media-widget">
             <div class="media-info">
                 <div class="media-disc">
-                    <i class="fa-solid fa-music"></i>
+                    <i class="fa-solid fa-compact-disc"></i>
                 </div>
                 <div class="media-text">
-                    <h4>Monochrome Atmosphere</h4>
-                    <p>Ambient Soundscape • Background Loop Active</p>
+                    <h4>Video Player Active</h4>
+                    <p>Live Background Atmosphere</p>
                 </div>
             </div>
             <div class="media-controls">
-                <button class="control-btn" id="toggle-video" title="Toggle Video Playback">
+                <button class="control-btn" id="toggle-video" title="Pause / Play Video">
                     <i class="fa-solid fa-pause"></i>
                 </button>
-                <button class="control-btn" id="toggle-mute" title="Toggle Sound">
+                <button class="control-btn" id="toggle-mute" title="Mute / Unmute">
                     <i class="fa-solid fa-volume-xmark"></i>
                 </button>
             </div>
@@ -520,25 +499,50 @@
 
     </div>
 
-    <!-- =========================================================
-         JAVASCRIPT LOGIC
-         ========================================================= -->
+    <!-- EDIT MODAL (POPUP FOR EDITING CONTENT & LINKS) -->
+    <div class="modal-overlay" id="edit-modal">
+        <div class="glass-modal">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-pen-to-square"></i> Quick Editor</h2>
+                <button class="close-modal" id="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="input-group">
+                <label>Background Video Link (.mp4)</label>
+                <input type="text" id="input-video" placeholder="Paste your .mp4 URL here">
+            </div>
+
+            <div class="input-group">
+                <label>Main Title</label>
+                <input type="text" id="input-title" placeholder="Welcome Title">
+            </div>
+
+            <div class="input-group">
+                <label>Description</label>
+                <input type="text" id="input-desc" placeholder="Subtitle description">
+            </div>
+
+            <div class="input-group">
+                <label>Instagram Link</label>
+                <input type="text" id="input-insta" placeholder="https://instagram.com/yourhandle">
+            </div>
+
+            <button class="save-btn" id="save-changes">Save Changes</button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
     <script>
-        // 1. Live Dynamic Clock Script
+        // 1. Clock Script
         function updateClock() {
-            const clockElement = document.getElementById('live-clock');
+            const clock = document.getElementById('live-clock');
             const now = new Date();
-            clockElement.textContent = now.toLocaleTimeString('en-US', {
-                hour12: true,
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit'
-            });
+            clock.textContent = now.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
         }
         setInterval(updateClock, 1000);
         updateClock();
 
-        // 2. Interactive Video Controls
+        // 2. Video Controls
         const video = document.getElementById('bg-video');
         const playBtn = document.getElementById('toggle-video');
         const muteBtn = document.getElementById('toggle-mute');
@@ -555,11 +559,41 @@
 
         muteBtn.addEventListener('click', () => {
             video.muted = !video.muted;
-            if (video.muted) {
-                muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
-            } else {
-                muteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+            muteBtn.innerHTML = video.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
+        });
+
+        // 3. Edit Modal Toggle
+        const modal = document.getElementById('edit-modal');
+        const openModalBtn = document.getElementById('open-edit-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const saveBtn = document.getElementById('save-changes');
+
+        openModalBtn.addEventListener('click', () => {
+            modal.classList.add('active');
+            document.getElementById('input-title').value = document.getElementById('hero-title').textContent;
+            document.getElementById('input-desc').value = document.getElementById('hero-desc').textContent;
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        // Save Editor Changes Dynamically
+        saveBtn.addEventListener('click', () => {
+            const newVideo = document.getElementById('input-video').value.trim();
+            const newTitle = document.getElementById('input-title').value.trim();
+            const newDesc = document.getElementById('input-desc').value.trim();
+            const newInsta = document.getElementById('input-insta').value.trim();
+
+            if (newVideo) {
+                video.src = newVideo;
+                video.play();
             }
+            if (newTitle) document.getElementById('hero-title').textContent = newTitle;
+            if (newDesc) document.getElementById('hero-desc').textContent = newDesc;
+            if (newInsta) document.getElementById('link-instagram').href = newInsta;
+
+            modal.classList.remove('active');
         });
     </script>
 </body>
