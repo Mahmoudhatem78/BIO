@@ -31,8 +31,8 @@
             position: relative;
         }
 
-        /* Background Layer */
-        #bg-image {
+        /* Video Background Layer */
+        #bg-video {
             position: fixed;
             top: 0;
             left: 0;
@@ -41,7 +41,6 @@
             object-fit: cover;
             z-index: -2;
             filter: brightness(0.5) contrast(1.1);
-            transition: opacity 0.5s ease;
         }
 
         #bg-overlay {
@@ -182,7 +181,6 @@
             overflow: hidden;
         }
 
-        /* Individual Staggered Floating Animation */
         .glass-link:nth-child(1) { animation: float 5s ease-in-out infinite; }
         .glass-link:nth-child(2) { animation: float 5.5s ease-in-out 0.5s infinite; }
         .glass-link:nth-child(3) { animation: float 6s ease-in-out 1s infinite; }
@@ -234,7 +232,6 @@
             transform: translateX(4px);
         }
 
-        /* Glass Floating Animation Keyframes */
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-7px); }
@@ -264,13 +261,13 @@
         }
 
         .glass-modal {
-            background: rgba(20, 20, 20, 0.85);
+            background: rgba(20, 20, 20, 0.92);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 24px;
-            padding: 25px;
+            border-radius: 20px;
+            padding: 22px;
             width: 90%;
             max-width: 380px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.8), 0 0 30px rgba(255,255,255,0.1);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
             transform: scale(0.9);
             transition: transform 0.3s ease;
             max-height: 85vh;
@@ -285,14 +282,14 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             padding-bottom: 10px;
         }
 
         .modal-title {
             font-weight: 600;
-            font-size: 1.1rem;
+            font-size: 1rem;
             letter-spacing: 1px;
         }
 
@@ -305,33 +302,36 @@
         }
 
         .input-group {
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 5px;
         }
 
         .input-group label {
             font-size: 0.75rem;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
             color: rgba(255, 255, 255, 0.6);
         }
 
         .input-control {
             background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 12px 15px;
-            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 12px;
+            border-radius: 10px;
             color: #fff;
             outline: none;
-            font-size: 0.9rem;
-            transition: border-color 0.3s;
+            font-size: 0.85rem;
+        }
+
+        .input-control option {
+            background: #111;
+            color: #fff;
         }
 
         .input-control:focus {
             border-color: #ffffff;
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
         }
 
         .file-input {
@@ -339,53 +339,76 @@
         }
 
         .file-label {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px dashed rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px dashed rgba(255, 255, 255, 0.25);
             padding: 10px;
-            border-radius: 12px;
+            border-radius: 10px;
             text-align: center;
             cursor: pointer;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             transition: all 0.3s ease;
         }
 
         .file-label:hover {
-            background: rgba(255, 255, 255, 0.2);
-            border-color: #fff;
+            background: rgba(255, 255, 255, 0.15);
         }
 
         .btn-action {
             width: 100%;
             padding: 12px;
             border: none;
-            border-radius: 12px;
+            border-radius: 10px;
             background: #ffffff;
             color: #000000;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             cursor: pointer;
-            margin-top: 10px;
+            margin-top: 15px;
             transition: all 0.3s ease;
         }
 
         .btn-action:hover {
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
-            transform: translateY(-2px);
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+        }
+
+        .section-divider {
+            margin: 18px 0 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 1px;
+            text-transform: uppercase;
         }
 
         .link-edit-item {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 10px;
             margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ff5555;
+            font-size: 0.75rem;
+            cursor: pointer;
+            align-self: flex-start;
+            margin-top: 2px;
         }
     </style>
 </head>
 <body>
 
-    <!-- Background Layer -->
-    <img id="bg-image" src="" alt="Background" style="display: none;">
+    <!-- 🎬 خلفية الفيديو الثابتة (ضع رابط الفيديو هنا) 🎬 -->
+    <video id="bg-video" autoplay loop muted playsinline>
+        <source src="ضع_رابط_الفيديو_هنا.mp4" type="video/mp4">
+    </video>
     <div id="bg-overlay"></div>
 
     <!-- Header Navigation -->
@@ -408,9 +431,7 @@
         </div>
 
         <!-- Dynamic Glass Links -->
-        <div class="links-container" id="links-container">
-            <!-- Default Links Rendered by JS -->
-        </div>
+        <div class="links-container" id="links-container"></div>
     </div>
 
     <!-- Password Modal -->
@@ -421,14 +442,14 @@
                 <button class="close-btn" onclick="closeAuthModal()"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="input-group">
-                <label>Enter Passcode</label>
+                <label>Passcode</label>
                 <input type="password" id="passcode-input" class="input-control" placeholder="••••">
             </div>
             <button class="btn-action" onclick="verifyPassword()">Unlock Panel</button>
         </div>
     </div>
 
-    <!-- Admin Panel Modal -->
+    <!-- Simplified Admin Panel Modal -->
     <div class="modal-overlay" id="admin-modal">
         <div class="glass-modal">
             <div class="modal-header">
@@ -436,11 +457,6 @@
                 <button class="close-btn" onclick="closeAdminModal()"><i class="fa-solid fa-xmark"></i></button>
             </div>
             
-            <div class="input-group">
-                <label>Brand Logo Text</label>
-                <input type="text" id="edit-brand" class="input-control" value="BIO">
-            </div>
-
             <div class="input-group">
                 <label>Display Name</label>
                 <input type="text" id="edit-name" class="input-control">
@@ -452,47 +468,58 @@
             </div>
 
             <div class="input-group">
-                <label>Upload Profile Picture</label>
-                <label for="avatar-file" class="file-label"><i class="fa-solid fa-upload"></i> Choose Photo from Device</label>
-                <input type="file" id="avatar-file" class="file-input" accept="image/*" onchange="handleImageUpload(event, 'avatar')">
+                <label>Profile Picture</label>
+                <label for="avatar-file" class="file-label"><i class="fa-solid fa-upload"></i> Upload New Photo</label>
+                <input type="file" id="avatar-file" class="file-input" accept="image/*" onchange="handleAvatarUpload(event)">
             </div>
 
-            <div class="input-group">
-                <label>Upload Background Image</label>
-                <label for="bg-file" class="file-label"><i class="fa-solid fa-image"></i> Choose Background from Device</label>
-                <input type="file" id="bg-file" class="file-input" accept="image/*" onchange="handleImageUpload(event, 'bg')">
-            </div>
-
-            <div style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
-                <label style="font-size: 0.75rem; text-transform: uppercase; color: rgba(255,255,255,0.6);">Edit Links</label>
-                <div id="links-editor-list" style="margin-top: 10px;"></div>
-                <button type="button" class="file-label" style="width: 100%; border-style: solid;" onclick="addNewLinkItem()">+ Add New Link</button>
-            </div>
+            <!-- Links Section -->
+            <div class="section-divider">SOCIAL LINKS</div>
+            <div id="links-editor-list"></div>
+            
+            <button type="button" class="file-label" style="width: 100%; margin-top: 5px;" onclick="addNewLinkItem()">+ Add Social Platform</button>
 
             <button class="btn-action" onclick="saveAdminChanges()">Save & Apply</button>
         </div>
     </div>
 
     <script>
-        // Password System (Default Password: 1234)
+        // Default Admin Passcode
         const ADMIN_PASS = "1234";
 
-        // Initial State Data
+        // Preset Platforms with Icons
+        const SOCIAL_PLATFORMS = [
+            { id: "instagram", name: "Instagram", icon: "fa-brands fa-instagram" },
+            { id: "tiktok", name: "TikTok", icon: "fa-brands fa-tiktok" },
+            { id: "facebook", name: "Facebook", icon: "fa-brands fa-facebook" },
+            { id: "whatsapp", name: "WhatsApp", icon: "fa-brands fa-whatsapp" },
+            { id: "youtube", name: "YouTube", icon: "fa-brands fa-youtube" },
+            { id: "twitter", name: "X (Twitter)", icon: "fa-brands fa-x-twitter" },
+            { id: "snapchat", name: "Snapchat", icon: "fa-brands fa-snapchat" },
+            { id: "telegram", name: "Telegram", icon: "fa-brands fa-telegram" },
+            { id: "linkedin", name: "LinkedIn", icon: "fa-brands fa-linkedin" },
+            { id: "discord", name: "Discord", icon: "fa-brands fa-discord" },
+            { id: "pinterest", name: "Pinterest", icon: "fa-brands fa-pinterest" },
+            { id: "spotify", name: "Spotify", icon: "fa-brands fa-spotify" },
+            { id: "github", name: "GitHub", icon: "fa-brands fa-github" },
+            { id: "website", name: "Website / Other", icon: "fa-solid fa-globe" },
+            { id: "custom", name: "-- Custom Link --", icon: "fa-solid fa-link" }
+        ];
+
+        // Initial State
         let appData = {
             brand: "BIO",
             name: "JOHN DOE",
             bio: "Creator & Innovator",
             avatar: "",
-            bg: "",
             links: [
-                { title: "Instagram", url: "https://instagram.com", icon: "fa-brands fa-instagram" },
-                { title: "TikTok", url: "https://tiktok.com", icon: "fa-brands fa-tiktok" },
-                { title: "WhatsApp", url: "https://wa.me/", icon: "fa-brands fa-whatsapp" },
-                { title: "Personal Website", url: "#", icon: "fa-solid fa-globe" }
+                { platform: "instagram", title: "Instagram", url: "https://instagram.com", icon: "fa-brands fa-instagram" },
+                { platform: "tiktok", title: "TikTok", url: "https://tiktok.com", icon: "fa-brands fa-tiktok" },
+                { platform: "whatsapp", title: "WhatsApp", url: "https://wa.me/", icon: "fa-brands fa-whatsapp" }
             ]
         };
 
-        // Load Saved Data from LocalStorage
+        // Initialize App
         function initApp() {
             const saved = localStorage.getItem('bio_app_data');
             if (saved) {
@@ -501,7 +528,7 @@
             renderUI();
         }
 
-        // Render UI
+        // Render Page UI
         function renderUI() {
             document.getElementById('brand-text').innerText = appData.brand || "BIO";
             document.getElementById('display-name').innerText = appData.name || "YOUR NAME";
@@ -510,19 +537,13 @@
             if (appData.avatar) {
                 document.getElementById('avatar-img').src = appData.avatar;
             }
-            if (appData.bg) {
-                const bgImg = document.getElementById('bg-image');
-                bgImg.src = appData.bg;
-                bgImg.style.display = "block";
-            }
 
-            // Render Links
             const container = document.getElementById('links-container');
             container.innerHTML = "";
             appData.links.forEach(link => {
                 const a = document.createElement('a');
                 a.className = 'glass-link';
-                a.href = link.url;
+                a.href = link.url || "#";
                 a.target = "_blank";
                 a.innerHTML = `
                     <div class="link-icon-box"><i class="${link.icon || 'fa-solid fa-link'}"></i></div>
@@ -533,7 +554,7 @@
             });
         }
 
-        // Password Authentication Modals
+        // Auth Logic
         function openAuthModal() {
             document.getElementById('auth-modal').classList.add('active');
             document.getElementById('passcode-input').focus();
@@ -545,8 +566,7 @@
         }
 
         function verifyPassword() {
-            const val = document.getElementById('passcode-input').value;
-            if (val === ADMIN_PASS) {
+            if (document.getElementById('passcode-input').value === ADMIN_PASS) {
                 closeAuthModal();
                 openAdminModal();
             } else {
@@ -554,9 +574,8 @@
             }
         }
 
-        // Admin Panel Modals
+        // Admin Panel Logic
         function openAdminModal() {
-            document.getElementById('edit-brand').value = appData.brand;
             document.getElementById('edit-name').value = appData.name;
             document.getElementById('edit-bio').value = appData.bio;
             renderLinkEditors();
@@ -567,20 +586,43 @@
             document.getElementById('admin-modal').classList.remove('active');
         }
 
+        // Render Links List in Admin Modal
         function renderLinkEditors() {
             const list = document.getElementById('links-editor-list');
             list.innerHTML = "";
+            
             appData.links.forEach((link, idx) => {
                 const div = document.createElement('div');
                 div.className = 'link-edit-item';
+                
+                // Generate Options
+                let optionsHtml = SOCIAL_PLATFORMS.map(p => 
+                    `<option value="${p.id}" ${link.platform === p.id ? 'selected' : ''}>${p.name}</option>`
+                ).join('');
+
                 div.innerHTML = `
-                    <input type="text" class="input-control" style="margin-bottom: 5px;" value="${link.title}" placeholder="Title" onchange="updateLinkData(${idx}, 'title', this.value)">
-                    <input type="text" class="input-control" style="margin-bottom: 5px;" value="${link.url}" placeholder="URL" onchange="updateLinkData(${idx}, 'url', this.value)">
-                    <input type="text" class="input-control" value="${link.icon}" placeholder="FontAwesome Icon (e.g. fa-brands fa-instagram)" onchange="updateLinkData(${idx}, 'icon', this.value)">
-                    <button type="button" style="background:none; border:none; color:#ff4444; font-size:0.75rem; margin-top:5px; cursor:pointer;" onclick="removeLinkItem(${idx})">Delete Link</button>
+                    <select class="input-control" onchange="onPlatformChange(${idx}, this.value)">
+                        ${optionsHtml}
+                    </select>
+                    <input type="text" class="input-control" value="${link.title}" placeholder="Button Title" onchange="updateLinkData(${idx}, 'title', this.value)">
+                    <input type="text" class="input-control" value="${link.url}" placeholder="Profile URL / Link" onchange="updateLinkData(${idx}, 'url', this.value)">
+                    ${link.platform === 'custom' ? `<input type="text" class="input-control" value="${link.icon}" placeholder="FontAwesome Icon (e.g. fa-solid fa-star)" onchange="updateLinkData(${idx}, 'icon', this.value)">` : ''}
+                    <button type="button" class="delete-btn" onclick="removeLinkItem(${idx})"><i class="fa-solid fa-trash"></i> Remove Platform</button>
                 `;
                 list.appendChild(div);
             });
+        }
+
+        function onPlatformChange(index, platformId) {
+            const selected = SOCIAL_PLATFORMS.find(p => p.id === platformId);
+            if (selected) {
+                appData.links[index].platform = selected.id;
+                appData.links[index].icon = selected.icon;
+                if (selected.id !== 'custom') {
+                    appData.links[index].title = selected.name;
+                }
+            }
+            renderLinkEditors();
         }
 
         function updateLinkData(index, key, value) {
@@ -588,7 +630,12 @@
         }
 
         function addNewLinkItem() {
-            appData.links.push({ title: "New Link", url: "#", icon: "fa-solid fa-link" });
+            appData.links.push({ 
+                platform: "instagram", 
+                title: "Instagram", 
+                url: "", 
+                icon: "fa-brands fa-instagram" 
+            });
             renderLinkEditors();
         }
 
@@ -597,17 +644,13 @@
             renderLinkEditors();
         }
 
-        // Image Upload via FileReader (Base64)
-        function handleImageUpload(e, type) {
+        // Avatar Upload
+        function handleAvatarUpload(e) {
             const file = e.target.files[0];
             if (file) {
                 const reader = new FileReader();
                 reader.onload = function(event) {
-                    if (type === 'avatar') {
-                        appData.avatar = event.target.result;
-                    } else if (type === 'bg') {
-                        appData.bg = event.target.result;
-                    }
+                    appData.avatar = event.target.result;
                 };
                 reader.readAsDataURL(file);
             }
@@ -615,7 +658,6 @@
 
         // Save All Changes
         function saveAdminChanges() {
-            appData.brand = document.getElementById('edit-brand').value;
             appData.name = document.getElementById('edit-name').value;
             appData.bio = document.getElementById('edit-bio').value;
 
@@ -624,7 +666,6 @@
             closeAdminModal();
         }
 
-        // Initialize on load
         window.onload = initApp;
     </script>
 </body>
