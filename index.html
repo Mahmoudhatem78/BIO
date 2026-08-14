@@ -3,635 +3,564 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BIO — Premium Digital Card</title>
-    <!-- Fonts & Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <title>Monochrome Glassmorphic Realm</title>
+    
+    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
 
     <style>
-        :root {
-            --bg-overlay: rgba(5, 7, 15, 0.65);
-            --card-bg: rgba(255, 255, 255, 0.06);
-            --card-border: rgba(255, 255, 255, 0.18);
-            --text-main: #ffffff;
-            --text-sub: #94a3b8;
-            --accent-color: #00f2fe;
-            --accent-glow: rgba(0, 242, 254, 0.45);
-            --glass-icon-bg: rgba(255, 255, 255, 0.12);
-            --btn-hover-bg: rgba(0, 242, 254, 0.18);
-            --glass-blur: blur(30px);
-        }
-
-        .theme-light {
-            --bg-overlay: rgba(241, 245, 249, 0.75);
-            --card-bg: rgba(255, 255, 255, 0.55);
-            --card-border: rgba(255, 255, 255, 0.8);
-            --text-main: #0f172a;
-            --text-sub: #475569;
-            --accent-color: #0284c7;
-            --accent-glow: rgba(2, 132, 199, 0.35);
-            --glass-icon-bg: rgba(255, 255, 255, 0.6);
-            --btn-hover-bg: rgba(2, 132, 199, 0.18);
-        }
-
+        /* =========================================================
+           1. CORE RESET & HIGH PERFORMANCE SYSTEM
+           ========================================================= */
         * {
-            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            scroll-behavior: smooth;
         }
 
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #030712;
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --glass-hover-bg: rgba(255, 255, 255, 0.15);
+            --glow-white: rgba(255, 255, 255, 0.8);
+            --glow-soft: rgba(255, 255, 255, 0.25);
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #050505;
             color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
             overflow-x: hidden;
-            position: relative;
         }
 
-        /* Video Background linked to local file background.mp4 */
-        #bgVideo {
+        /* Custom Ultra-Smooth Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        /* =========================================================
+           2. BACKGROUND VIDEO & OVERLAYS
+           ========================================================= */
+        #bg-video {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
             z-index: -2;
-            filter: brightness(0.7) contrast(1.1);
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+            filter: brightness(0.65) contrast(1.1);
         }
 
-        .video-overlay {
+        .dark-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: var(--bg-overlay);
+            background: radial-gradient(circle at center, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.85) 100%);
             z-index: -1;
-            backdrop-filter: blur(8px);
-        }
-
-        /* Floating Light Particles Background Effect */
-        .glow-orb {
-            position: fixed;
-            width: 320px;
-            height: 320px;
-            border-radius: 50%;
-            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
-            z-index: -1;
-            animation: floatOrb 12s infinite alternate ease-in-out;
             pointer-events: none;
         }
-        .orb-1 { top: 10%; left: 15%; }
-        .orb-2 { bottom: 15%; right: 15%; animation-delay: -6s; }
 
-        @keyframes floatOrb {
-            0% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(60px, 40px) scale(1.15); }
-            100% { transform: translate(-40px, 80px) scale(0.9); }
-        }
-
-        /* Top Header Navigation Bar */
-        .top-nav {
+        /* =========================================================
+           3. FLOATING GLASS NAVBAR
+           ========================================================= */
+        .navbar {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1100px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 12px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 24px 36px;
-            z-index: 100;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: float 6s ease-in-out infinite;
         }
 
-        .brand-logo {
+        .logo {
             font-weight: 800;
-            font-size: 28px;
-            letter-spacing: 2.5px;
-            color: var(--text-main);
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            text-shadow: 0 0 18px var(--accent-glow);
-        }
-
-        .brand-logo span {
-            color: var(--accent-color);
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .nav-btn {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            color: var(--text-main);
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            backdrop-filter: var(--glass-blur);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-            font-size: 18px;
-        }
-
-        .nav-btn:hover {
-            transform: translateY(-3px) scale(1.08);
-            border-color: var(--accent-color);
-            color: var(--accent-color);
-            box-shadow: 0 0 20px var(--accent-glow);
-        }
-
-        /* Profile Card Container */
-        .container {
-            width: 100%;
-            max-width: 440px;
-            padding: 20px;
-            margin-top: 80px;
-            margin-bottom: 40px;
-            z-index: 10;
-        }
-
-        .profile-card {
-            background: var(--card-bg);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--card-border);
-            border-radius: 40px;
-            padding: 45px 30px;
-            text-align: center;
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-            position: relative;
-            overflow: hidden;
-            animation: cardAppear 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes cardAppear {
-            from { opacity: 0; transform: translateY(30px) scale(0.95); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        /* Avatar Box & Device File Upload */
-        .avatar-wrapper {
-            position: relative;
-            width: 135px;
-            height: 135px;
-            margin: 0 auto 24px;
-            cursor: pointer;
-        }
-
-        .avatar-img {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid var(--accent-color);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 25px var(--accent-glow);
-        }
-
-        .avatar-upload-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            background: rgba(0, 0, 0, 0.6);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
             color: #fff;
-            opacity: 0;
-            backdrop-filter: blur(4px);
-            font-size: 13px;
-            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        .avatar-wrapper:hover .avatar-upload-overlay {
-            opacity: 1;
+        .logo i {
+            font-size: 1.1rem;
+            text-shadow: 0 0 10px #fff;
         }
 
-        .avatar-upload-overlay i {
-            font-size: 22px;
-            margin-bottom: 4px;
-            color: var(--accent-color);
+        .nav-time {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            font-family: monospace;
         }
 
-        /* Profile Details */
-        .user-name {
-            font-size: 28px;
-            font-weight: 800;
-            margin-bottom: 6px;
-            color: var(--text-main);
-            letter-spacing: -0.5px;
-        }
-
-        .user-title {
-            font-size: 15px;
-            color: var(--text-sub);
-            font-weight: 600;
-            margin-bottom: 32px;
-        }
-
-        /* Floating Glass Social Links */
-        .links-container {
+        /* =========================================================
+           4. MAIN CONTENT LAYOUT
+           ========================================================= */
+        .wrapper {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 140px 20px 60px 20px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 60px;
         }
 
-        .social-btn {
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .hero-badge {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.1;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .hero p {
+            max-width: 600px;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* =========================================================
+           5. FLOATING GLASS ICONS GRID (CORE REQUIREMENT)
+           ========================================================= */
+        .icon-dock {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 35px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .floating-icon {
+            width: 85px;
+            height: 85px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            font-size: 1.8rem;
+            text-decoration: none;
+            position: relative;
+            cursor: pointer;
+            
+            /* Hardware-accelerated ultra-smooth transitions */
+            will-change: transform, box-shadow, background;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            
+            /* Natural Floating Animation */
+            animation: float 5s ease-in-out infinite;
+        }
+
+        /* Varied floating delays for organic wave motion */
+        .floating-icon:nth-child(1) { animation-delay: 0s; }
+        .floating-icon:nth-child(2) { animation-delay: 0.8s; }
+        .floating-icon:nth-child(3) { animation-delay: 1.6s; }
+        .floating-icon:nth-child(4) { animation-delay: 2.4s; }
+        .floating-icon:nth-child(5) { animation-delay: 3.2s; }
+
+        /* INTENSE WHITE GLOW EFFECT ON HOVER */
+        .floating-icon:hover {
+            transform: translateY(-12px) scale(1.12);
+            background: var(--glass-hover-bg);
+            border-color: #ffffff;
+            color: #ffffff;
+            box-shadow: 0 0 25px var(--glow-white),
+                        0 0 50px var(--glow-soft),
+                        inset 0 0 15px rgba(255,255,255,0.3);
+        }
+
+        .floating-icon::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: -35px;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            opacity: 0;
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .floating-icon:hover::after {
+            opacity: 1;
+            transform: translateY(0);
+            color: #fff;
+        }
+
+        /* =========================================================
+           6. FEATURE CARDS GRID (GLASS PANELS)
+           ========================================================= */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            width: 100%;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 35px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6),
+                        0 0 20px var(--glow-soft);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .glass-card h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .glass-card p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* =========================================================
+           7. FLOATING GLASS AUDIO / MEDIA WIDGET
+           ========================================================= */
+        .media-widget {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 25px 35px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            padding: 16px 24px;
-            border-radius: 22px;
-            color: var(--text-main);
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 15px;
-            backdrop-filter: blur(15px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-            position: relative;
-            overflow: hidden;
-            transform: translateY(0);
+            gap: 20px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
 
-        .social-btn-content {
+        .media-info {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 18px;
         }
 
-        /* Floating Glass Icon Box */
-        .glass-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 14px;
-            background: var(--glass-icon-bg);
-            border: 1px solid var(--card-border);
+        .media-disc {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
             display: flex;
-            align-items: center;
             justify-content: center;
-            font-size: 20px;
-            color: var(--accent-color);
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 4px 10px rgba(0, 0, 0, 0.2);
-            backdrop-filter: blur(10px);
+            align-items: center;
+            font-size: 1.2rem;
+            animation: rotateDisc 10s linear infinite;
         }
 
-        .social-btn:hover {
-            background: var(--btn-hover-bg);
-            border-color: var(--accent-color);
-            transform: translateY(-4px) scale(1.02);
-            box-shadow: 0 12px 30px var(--accent-glow);
+        .media-text h4 {
+            font-size: 1rem;
+            font-weight: 600;
         }
 
-        .social-btn:hover .glass-icon {
-            background: var(--accent-color);
+        .media-text p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .media-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .control-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: #fff;
             color: #000;
-            box-shadow: 0 0 15px var(--accent-glow);
-            transform: rotate(-6deg) scale(1.1);
+            box-shadow: 0 0 15px #fff;
         }
 
-        .social-btn .arrow-icon {
-            font-size: 14px;
-            opacity: 0.5;
-            color: var(--text-sub);
+        /* =========================================================
+           8. ANIMATIONS & RESPONSIVE DESIGN
+           ========================================================= */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-12px);
+            }
         }
 
-        .social-btn:hover .arrow-icon {
-            opacity: 1;
-            color: var(--accent-color);
-            transform: translateX(5px);
+        @keyframes rotateDisc {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
-        /* SweetAlert Glass Styling */
-        .swal2-popup {
-            font-family: 'Plus Jakarta Sans', sans-serif !important;
-            border-radius: 28px !important;
-            background: rgba(15, 23, 42, 0.95) !important;
-            backdrop-filter: blur(25px) !important;
-            color: #fff !important;
-            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 10px 20px;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            .icon-dock {
+                gap: 18px;
+            }
+            .floating-icon {
+                width: 65px;
+                height: 65px;
+                font-size: 1.4rem;
+            }
+            .media-widget {
+                flex-direction: column;
+                text-align: center;
+            }
+            .media-info {
+                flex-direction: column;
+            }
         }
-        .swal2-title { color: #fff !important; font-weight: 800 !important; }
-        .swal2-input, .swal2-select {
-            background: rgba(255, 255, 255, 0.08) !important;
-            border: 1px solid rgba(255, 255, 255, 0.2) !important;
-            color: #fff !important;
-            border-radius: 14px !important;
-            font-size: 14px !important;
-        }
-        .swal2-input::placeholder { color: #888 !important; }
     </style>
 </head>
 <body>
 
-    <!-- Local Background Video (Put background.mp4 in same folder) -->
-    <video id="bgVideo" autoplay loop muted playsinline src="Pin by Yare Mendez on insp _ Trippy visuals_ Dark nature aesthetic_ Film texture(MP4).mp4"></video>
-    <div class="video-overlay"></div>
-    <div class="glow-orb orb-1"></div>
-    <div class="glow-orb orb-2"></div>
+    <!-- =========================================================
+         BACKGROUND VIDEO COMPONENT
+         ========================================================= -->
+    <video autoplay muted loop id="bg-video" playsinline>
+        <!-- ⬇️ ⬇️ ⬇️ REPLACE YOUR BACKGROUND VIDEO URL HERE ⬇️ ⬇️ ⬇️ -->
+        <source src="Pin by Yare Mendez on insp _ Trippy visuals_ Dark nature aesthetic_ Film texture(MP4).mp4" type="video/mp4">
+        Your browser does not support HTML5 video.
+    </video>
 
-    <!-- Hidden Input for Local Device Avatar Upload -->
-    <input type="file" id="avatarFileInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+    <!-- Dark Layer overlay for optimal contrast -->
+    <div class="dark-overlay"></div>
 
-    <!-- Top Navigation Bar -->
-    <nav class="top-nav">
-        <a href="#" class="brand-logo">BIO<span>.</span></a>
-        
-        <div class="header-actions">
-            <!-- Theme Toggle Button -->
-            <button class="nav-btn" onclick="toggleTheme()" title="Toggle Theme">
-                <i class="fa-solid fa-moon" id="themeIcon"></i>
-            </button>
-            
-            <!-- Admin Edit Button (3 Dots) -->
-            <button class="nav-btn" onclick="openAdminAuth()" title="Edit Profile">
-                <i class="fa-solid fa-ellipsis-vertical"></i>
-            </button>
+    <!-- =========================================================
+         FLOATING NAVBAR
+         ========================================================= -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-cube"></i>
+            <span>NOIR GLASS</span>
         </div>
+        <div class="nav-time" id="live-clock">00:00:00 PM</div>
     </nav>
 
-    <!-- Main Card View -->
-    <div class="container">
-        <div class="profile-card">
-            <div class="avatar-wrapper" onclick="triggerImageUpload()">
-                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500" alt="Avatar" id="avatarImg" class="avatar-img">
-                <div class="avatar-upload-overlay">
-                    <i class="fa-solid fa-camera"></i>
-                    <span>Upload</span>
+    <!-- =========================================================
+         MAIN CONTENT CONTAINER
+         ========================================================= -->
+    <div class="wrapper">
+
+        <!-- Hero Section -->
+        <header class="hero">
+            <div class="hero-badge">Seamless Aesthetic</div>
+            <h1>Futuristic Glassmorphism</h1>
+            <p>Experience ultra-fluid navigation encased in a minimal monochrome atmosphere with glowing real-time interactions.</p>
+        </header>
+
+        <!-- FLOATING ICONS SECTION (GLOW + GLASS) -->
+        <section class="icon-dock">
+            <a href="#" class="floating-icon" data-tooltip="Explore">
+                <i class="fa-solid fa-compass"></i>
+            </a>
+            <a href="#" class="floating-icon" data-tooltip="Audio">
+                <i class="fa-solid fa-compact-disc"></i>
+            </a>
+            <a href="#" class="floating-icon" data-tooltip="Gallery">
+                <i class="fa-solid fa-border-all"></i>
+            </a>
+            <a href="#" class="floating-icon" data-tooltip="Profile">
+                <i class="fa-solid fa-user-astronaut"></i>
+            </a>
+            <a href="#" class="floating-icon" data-tooltip="Settings">
+                <i class="fa-solid fa-sliders"></i>
+            </a>
+        </section>
+
+        <!-- GLASS FEATURE CARDS -->
+        <section class="cards-grid">
+            <div class="glass-card">
+                <div class="card-icon"><i class="fa-solid fa-bolt"></i></div>
+                <h3>Ultra Smooth</h3>
+                <p>Hardware-accelerated CSS animations configured for 60FPS fluid motion without lag.</p>
+            </div>
+            <div class="glass-card">
+                <div class="card-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <h3>Aura Glow</h3>
+                <p>High-contrast white radiance shadows reacting dynamically to user interactions.</p>
+            </div>
+            <div class="glass-card">
+                <div class="card-icon"><i class="fa-solid fa-eye"></i></div>
+                <h3>True Transparency</h3>
+                <p>Advanced backdrop blur filters ensuring video backgrounds show through softly.</p>
+            </div>
+        </section>
+
+        <!-- FLOATING MEDIA WIDGET -->
+        <section class="media-widget">
+            <div class="media-info">
+                <div class="media-disc">
+                    <i class="fa-solid fa-music"></i>
+                </div>
+                <div class="media-text">
+                    <h4>Monochrome Atmosphere</h4>
+                    <p>Ambient Soundscape • Background Loop Active</p>
                 </div>
             </div>
-
-            <h1 class="user-name" id="userName">Alex Morgan</h1>
-            <p class="user-title" id="userTitle">Digital Product Designer & Creator</p>
-
-            <div class="links-container" id="linksContainer">
-                <!-- Links rendered dynamically -->
+            <div class="media-controls">
+                <button class="control-btn" id="toggle-video" title="Toggle Video Playback">
+                    <i class="fa-solid fa-pause"></i>
+                </button>
+                <button class="control-btn" id="toggle-mute" title="Toggle Sound">
+                    <i class="fa-solid fa-volume-xmark"></i>
+                </button>
             </div>
-        </div>
+        </section>
+
     </div>
 
+    <!-- =========================================================
+         JAVASCRIPT LOGIC
+         ========================================================= -->
     <script>
-        // Default Configuration
-        const defaultData = {
-            name: "Alex Morgan",
-            title: "Digital Product Designer & Creator",
-            avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500",
-            links: [
-                { platform: "whatsapp", title: "WhatsApp Direct", url: "https://wa.me/1234567890", icon: "fa-brands fa-whatsapp" },
-                { platform: "instagram", title: "Instagram Profile", url: "https://instagram.com", icon: "fa-brands fa-instagram" },
-                { platform: "tiktok", title: "TikTok Channel", url: "https://tiktok.com", icon: "fa-brands fa-tiktok" },
-                { platform: "linkedin", title: "LinkedIn Network", url: "https://linkedin.com", icon: "fa-brands fa-linkedin-in" },
-                { platform: "website", title: "Personal Website", url: "https://example.com", icon: "fa-solid fa-globe" }
-            ]
-        };
-
-        const platformIcons = {
-            whatsapp: "fa-brands fa-whatsapp",
-            instagram: "fa-brands fa-instagram",
-            facebook: "fa-brands fa-facebook-f",
-            tiktok: "fa-brands fa-tiktok",
-            linkedin: "fa-brands fa-linkedin-in",
-            x: "fa-brands fa-x-twitter",
-            telegram: "fa-brands fa-telegram",
-            snapchat: "fa-brands fa-snapchat",
-            youtube: "fa-brands fa-youtube",
-            spotify: "fa-brands fa-spotify",
-            website: "fa-solid fa-globe",
-            phone: "fa-solid fa-phone",
-            email: "fa-solid fa-envelope"
-        };
-
-        // Data Storage
-        function loadData() {
-            const saved = localStorage.getItem('bio_card_data');
-            return saved ? JSON.parse(saved) : defaultData;
-        }
-
-        function saveData(data) {
-            localStorage.setItem('bio_card_data', JSON.stringify(data));
-            renderProfile();
-        }
-
-        // Render UI
-        function renderProfile() {
-            const data = loadData();
-            document.getElementById('userName').innerText = data.name;
-            document.getElementById('userTitle').innerText = data.title;
-            document.getElementById('avatarImg').src = data.avatar;
-
-            const container = document.getElementById('linksContainer');
-            container.innerHTML = '';
-
-            data.links.forEach((link, index) => {
-                const a = document.createElement('a');
-                a.className = 'social-btn';
-                a.href = link.url;
-                a.target = '_blank';
-                a.innerHTML = `
-                    <div class="social-btn-content">
-                        <div class="glass-icon">
-                            <i class="${link.icon || 'fa-solid fa-link'}"></i>
-                        </div>
-                        <span>${link.title}</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right arrow-icon"></i>
-                `;
-                container.appendChild(a);
+        // 1. Live Dynamic Clock Script
+        function updateClock() {
+            const clockElement = document.getElementById('live-clock');
+            const now = new Date();
+            clockElement.textContent = now.toLocaleTimeString('en-US', {
+                hour12: true,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
             });
         }
+        setInterval(updateClock, 1000);
+        updateClock();
 
-        // Direct Local File Upload (Phone / Computer)
-        function triggerImageUpload() {
-            document.getElementById('avatarFileInput').click();
-        }
+        // 2. Interactive Video Controls
+        const video = document.getElementById('bg-video');
+        const playBtn = document.getElementById('toggle-video');
+        const muteBtn = document.getElementById('toggle-mute');
 
-        function handleImageUpload(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const base64Image = e.target.result;
-                    const data = loadData();
-                    data.avatar = base64Image;
-                    saveData(data);
-                    Swal.fire({ icon: 'success', title: 'Photo Updated!', text: 'Your profile photo has been updated from device.', timer: 1800, showConfirmButton: false });
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-
-        // Theme Toggle
-        function toggleTheme() {
-            document.body.classList.toggle('theme-light');
-            const icon = document.getElementById('themeIcon');
-            if (document.body.classList.contains('theme-light')) {
-                icon.className = 'fa-solid fa-sun';
+        playBtn.addEventListener('click', () => {
+            if (video.paused) {
+                video.play();
+                playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
             } else {
-                icon.className = 'fa-solid fa-moon';
+                video.pause();
+                playBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
             }
-        }
+        });
 
-        // Admin Security Authorization
-        async function openAdminAuth() {
-            const { value: password } = await Swal.fire({
-                title: 'Admin Verification',
-                text: 'Enter passcode to edit your profile:',
-                input: 'password',
-                inputPlaceholder: 'Default PIN:',
-                showCancelButton: true,
-                confirmButtonText: 'Unlock',
-                cancelButtonText: 'Cancel'
-            });
-
-            if (password === '1234') {
-                openAdminPanel();
-            } else if (password) {
-                Swal.fire({ icon: 'error', title: 'Access Denied', text: 'Incorrect password!' });
+        muteBtn.addEventListener('click', () => {
+            video.muted = !video.muted;
+            if (video.muted) {
+                muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+            } else {
+                muteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
             }
-        }
-
-        // Admin Edit Panel
-        function openAdminPanel() {
-            const data = loadData();
-
-            let linksOptionsHtml = data.links.map((link, idx) => `
-                <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
-                    <input id="swal-link-title-${idx}" class="swal2-input" style="margin:0; flex:1;" value="${link.title}" placeholder="Button Title">
-                    <input id="swal-link-url-${idx}" class="swal2-input" style="margin:0; flex:2;" value="${link.url}" placeholder="Target URL">
-                    <button type="button" onclick="removeLinkItem(${idx})" style="background:#ef4444; border:none; color:#fff; width:38px; height:38px; border-radius:10px; cursor:pointer;"><i class="fa-solid fa-trash"></i></button>
-                </div>
-            `).join('');
-
-            Swal.fire({
-                title: 'BIO Admin Settings',
-                width: '600px',
-                html: `
-                    <div style="text-align:left; font-size:14px; margin-bottom:15px;">
-                        <label style="font-weight:600; display:block; margin-bottom:4px;">Full Name:</label>
-                        <input id="swal-name" class="swal2-input" value="${data.name}">
-                        
-                        <label style="font-weight:600; margin-top:12px; display:block; margin-bottom:4px;">Job Title / Bio:</label>
-                        <input id="swal-title" class="swal2-input" value="${data.title}">
-                        
-                        <div style="margin-top:15px; background:rgba(255,255,255,0.05); padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center;">
-                            <span>Profile Photo:</span>
-                            <button type="button" onclick="triggerImageUpload()" style="background:var(--accent-color); border:none; color:#000; padding:8px 14px; border-radius:10px; font-weight:700; cursor:pointer;"><i class="fa-solid fa-upload"></i> Upload From Device</button>
-                        </div>
-
-                        <hr style="border:0.5px solid rgba(255,255,255,0.1); margin:20px 0;">
-                        
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                            <strong>Social Links Manager:</strong>
-                            <button type="button" onclick="addNewLinkPrompt()" style="background:var(--accent-color); border:none; color:#000; padding:6px 14px; border-radius:10px; font-weight:700; cursor:pointer;">+ Add New Link</button>
-                        </div>
-                        <div id="swal-links-container">${linksOptionsHtml}</div>
-                    </div>
-                `,
-                showCancelButton: true,
-                confirmButtonText: 'Save Changes',
-                cancelButtonText: 'Cancel',
-                preConfirm: () => {
-                    const newName = document.getElementById('swal-name').value;
-                    const newTitle = document.getElementById('swal-title').value;
-
-                    let updatedLinks = [];
-                    data.links.forEach((link, idx) => {
-                        const tEl = document.getElementById(`swal-link-title-${idx}`);
-                        const uEl = document.getElementById(`swal-link-url-${idx}`);
-                        if (tEl && uEl) {
-                            updatedLinks.push({
-                                platform: link.platform,
-                                title: tEl.value,
-                                url: uEl.value,
-                                icon: link.icon
-                            });
-                        }
-                    });
-
-                    return { name: newName, title: newTitle, avatar: data.avatar, links: updatedLinks };
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    saveData(result.value);
-                    Swal.fire({ icon: 'success', title: 'Saved!', text: 'Your digital profile has been updated.', timer: 1500, showConfirmButton: false });
-                }
-            });
-        }
-
-        // Add Social Link Modal
-        async function addNewLinkPrompt() {
-            const { value: formValues } = await Swal.fire({
-                title: 'Add New Social Link',
-                html: `
-                    <select id="swal-platform" class="swal2-select" style="width:100%; margin-bottom:12px;">
-                        <option value="whatsapp">WhatsApp</option>
-                        <option value="instagram">Instagram</option>
-                        <option value="tiktok">TikTok</option>
-                        <option value="linkedin">LinkedIn</option>
-                        <option value="facebook">Facebook</option>
-                        <option value="x">X (Twitter)</option>
-                        <option value="telegram">Telegram</option>
-                        <option value="snapchat">Snapchat</option>
-                        <option value="youtube">YouTube</option>
-                        <option value="spotify">Spotify</option>
-                        <option value="website">Website</option>
-                        <option value="phone">Phone Number</option>
-                        <option value="email">Email Address</option>
-                    </select>
-                    <input id="swal-new-title" class="swal2-input" placeholder="Button Title (e.g. Follow me on Instagram)">
-                    <input id="swal-new-url" class="swal2-input" placeholder="Link URL (e.g. https://...)">
-                `,
-                focusConfirm: false,
-                showCancelButton: true,
-                confirmButtonText: 'Add Link',
-                cancelButtonText: 'Cancel',
-                preConfirm: () => {
-                    const platform = document.getElementById('swal-platform').value;
-                    const title = document.getElementById('swal-new-title').value;
-                    const url = document.getElementById('swal-new-url').value;
-                    if (!title || !url) {
-                        Swal.showValidationMessage('Please fill in all fields!');
-                    }
-                    return { platform, title, url, icon: platformIcons[platform] || 'fa-solid fa-link' };
-                }
-            });
-
-            if (formValues) {
-                const data = loadData();
-                data.links.push(formValues);
-                saveData(data);
-                openAdminPanel();
-            }
-        }
-
-        function removeLinkItem(index) {
-            const data = loadData();
-            data.links.splice(index, 1);
-            saveData(data);
-            openAdminPanel();
-        }
-
-        // Initialize on page load
-        document.addEventListener('DOMContentLoaded', renderProfile);
+        });
     </script>
 </body>
 </html>
