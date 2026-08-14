@@ -31,8 +31,8 @@
             position: relative;
         }
 
-        /* Video Background Layer */
-        #bg-video {
+        /* Background Image Layer */
+        #bg-image {
             position: fixed;
             top: 0;
             left: 0;
@@ -41,6 +41,7 @@
             object-fit: cover;
             z-index: -2;
             filter: brightness(0.5) contrast(1.1);
+            display: none;
         }
 
         #bg-overlay {
@@ -405,10 +406,8 @@
 </head>
 <body>
 
-    <!-- 🎬 خلفية الفيديو الثابتة (ضع رابط الفيديو هنا) 🎬 -->
-    <video id="bg-video" autoplay loop muted playsinline>
-        <source src="ضع_رابط_الفيديو_هنا.mp4" type="video/mp4">
-    </video>
+    <!-- 🖼️ صورة الخلفية المرفوعة من المعرض 🖼️ -->
+    <img id="bg-image" src="" alt="Background">
     <div id="bg-overlay"></div>
 
     <!-- Header Navigation -->
@@ -449,7 +448,7 @@
         </div>
     </div>
 
-    <!-- Simplified Admin Panel Modal -->
+    <!-- Admin Panel Modal -->
     <div class="modal-overlay" id="admin-modal">
         <div class="glass-modal">
             <div class="modal-header">
@@ -471,6 +470,12 @@
                 <label>Profile Picture</label>
                 <label for="avatar-file" class="file-label"><i class="fa-solid fa-upload"></i> Upload New Photo</label>
                 <input type="file" id="avatar-file" class="file-input" accept="image/*" onchange="handleAvatarUpload(event)">
+            </div>
+
+            <div class="input-group">
+                <label>Background Image</label>
+                <label for="bg-file" class="file-label"><i class="fa-solid fa-image"></i> Upload Background Photo</label>
+                <input type="file" id="bg-file" class="file-input" accept="image/*" onchange="handleBgUpload(event)">
             </div>
 
             <!-- Links Section -->
@@ -512,6 +517,7 @@
             name: "JOHN DOE",
             bio: "Creator & Innovator",
             avatar: "",
+            bgImage: "",
             links: [
                 { platform: "instagram", title: "Instagram", url: "https://instagram.com", icon: "fa-brands fa-instagram" },
                 { platform: "tiktok", title: "TikTok", url: "https://tiktok.com", icon: "fa-brands fa-tiktok" },
@@ -536,6 +542,12 @@
 
             if (appData.avatar) {
                 document.getElementById('avatar-img').src = appData.avatar;
+            }
+
+            if (appData.bgImage) {
+                const bgImg = document.getElementById('bg-image');
+                bgImg.src = appData.bgImage;
+                bgImg.style.display = 'block';
             }
 
             const container = document.getElementById('links-container');
@@ -595,7 +607,6 @@
                 const div = document.createElement('div');
                 div.className = 'link-edit-item';
                 
-                // Generate Options
                 let optionsHtml = SOCIAL_PLATFORMS.map(p => 
                     `<option value="${p.id}" ${link.platform === p.id ? 'selected' : ''}>${p.name}</option>`
                 ).join('');
@@ -651,6 +662,18 @@
                 const reader = new FileReader();
                 reader.onload = function(event) {
                     appData.avatar = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Background Upload
+        function handleBgUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    appData.bgImage = event.target.result;
                 };
                 reader.readAsDataURL(file);
             }
